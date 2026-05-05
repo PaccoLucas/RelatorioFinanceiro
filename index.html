@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle Financeiro</title>
+    <title>Controle Financeiro na Nuvem</title>
     <style>
         :root {
             --bg-color: #f4f4f9;
@@ -14,295 +14,291 @@
             --card-bg: #ffffff;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-        }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; padding: 20px; }
 
-        .container {
-            width: 100%;
-            max-width: 600px;
-        }
+        .container { width: 100%; max-width: 600px; }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: var(--primary);
-        }
+        h2 { text-align: center; margin-bottom: 20px; color: var(--primary); }
 
-        /* Seletor de Mês */
-        .month-selector {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
+        /* Telas */
+        #authScreen, #appScreen { display: none; }
+        #authScreen.active, #appScreen.active { display: block; }
+
+        /* Formulários (Login e App) */
+        .form-box { background: var(--card-bg); padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
         
-        .month-selector input {
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 16px;
-            outline: none;
-        }
+        input, select, button { padding: 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 15px; width: 100%; }
+        
+        button { background-color: var(--primary); color: white; border: none; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        button:hover { background-color: #4f46e5; }
+        .btn-secondary { background-color: #6b7280; margin-top: 5px; }
+        .btn-secondary:hover { background-color: #4b5563; }
+        .btn-danger { background-color: var(--expense); width: auto; padding: 8px 15px; float: right; margin-bottom: 20px;}
 
-        /* Cards de Resumo */
-        .summary {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 10px;
-            flex: 1;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-
-        .card h3 {
-            font-size: 14px;
-            color: #6b7280;
-            margin-bottom: 5px;
-        }
-
-        .card p {
-            font-size: 20px;
-            font-weight: bold;
-        }
-
+        /* Restante do Layout do App */
+        .month-selector { display: flex; justify-content: center; margin-bottom: 20px; }
+        .month-selector input { width: auto; }
+        .summary { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 10px; flex: 1; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card h3 { font-size: 14px; color: #6b7280; margin-bottom: 5px; }
+        .card p { font-size: 20px; font-weight: bold; }
         .card.income p { color: var(--income); }
         .card.expense p { color: var(--expense); }
         .card.total p { color: var(--primary); }
-
-        /* Formulário */
-        form {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        input, select, button {
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #d1d5db;
-            font-size: 15px;
-        }
-
-        button {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background 0.3s;
-        }
-
-        button:hover { background-color: #4f46e5; }
-
-        /* Lista de Transações */
-        .transaction-list {
-            list-style: none;
-        }
-
-        .transaction-item {
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border-left: 5px solid #ccc;
-        }
-
+        .transaction-list { list-style: none; }
+        .transaction-item { background: var(--card-bg); padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-left: 5px solid #ccc; }
         .transaction-item.income { border-left-color: var(--income); }
         .transaction-item.expense { border-left-color: var(--expense); }
-
-        .transaction-info { flex: 1; }
         .transaction-info strong { display: block; margin-bottom: 4px; }
         .transaction-info small { color: #6b7280; }
+        .transaction-actions { display: flex; gap: 8px; }
+        .btn-edit { background-color: #f59e0b; padding: 6px 10px; width: auto; color: white;}
+        .btn-delete { background-color: var(--expense); padding: 6px 10px; width: auto; color: white;}
+        
+        #loadingMsg { text-align: center; color: var(--primary); font-weight: bold; display: none; }
 
-        .transaction-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-edit, .btn-delete {
-            padding: 6px 10px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            color: white;
-        }
-
-        .btn-edit { background-color: #f59e0b; }
-        .btn-delete { background-color: var(--expense); }
-
-        @media (max-width: 480px) {
-            .summary { flex-direction: column; }
-        }
+        @media (max-width: 480px) { .summary { flex-direction: column; } }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Meu Controle Financeiro</h2>
-
-    <div class="month-selector">
-        <input type="month" id="monthFilter" onchange="updateUI()">
+    
+    <!-- TELA DE LOGIN / CADASTRO -->
+    <div id="authScreen" class="active">
+        <h2>Entrar no Sistema</h2>
+        <div class="form-box">
+            <input type="email" id="email" placeholder="Seu E-mail" required>
+            <input type="password" id="password" placeholder="Sua Senha" required>
+            <button id="btnLogin">Entrar</button>
+            <button id="btnRegister" class="btn-secondary">Criar Nova Conta</button>
+        </div>
+        <p id="authError" style="color: red; text-align: center; display: none;"></p>
     </div>
 
-    <div class="summary">
-        <div class="card income">
-            <h3>Receitas</h3>
-            <p id="totalIncome">R$ 0,00</p>
+    <!-- TELA PRINCIPAL DO APP -->
+    <div id="appScreen">
+        <button id="btnLogout" class="btn-danger">Sair</button>
+        <h2>Meu Controle Financeiro</h2>
+
+        <div class="month-selector">
+            <input type="month" id="monthFilter">
         </div>
-        <div class="card expense">
-            <h3>Despesas</h3>
-            <p id="totalExpense">R$ 0,00</p>
+
+        <div class="summary">
+            <div class="card income"><h3>Receitas</h3><p id="totalIncome">R$ 0,00</p></div>
+            <div class="card expense"><h3>Despesas</h3><p id="totalExpense">R$ 0,00</p></div>
+            <div class="card total"><h3>Saldo</h3><p id="totalBalance">R$ 0,00</p></div>
         </div>
-        <div class="card total">
-            <h3>Saldo</h3>
-            <p id="totalBalance">R$ 0,00</p>
+
+        <div class="form-box" id="transactionForm">
+            <input type="hidden" id="editId">
+            <input type="text" id="desc" placeholder="Descrição (ex: Combustível, Corrida)" required>
+            <input type="number" id="amount" placeholder="Valor (R$)" step="0.01" required>
+            <select id="type">
+                <option value="income">Receita (Entrada)</option>
+                <option value="expense">Despesa (Saída)</option>
+            </select>
+            <input type="date" id="date" required>
+            <button id="submitBtn">Adicionar Lançamento</button>
         </div>
+
+        <p id="loadingMsg">Carregando dados da nuvem...</p>
+        <ul class="transaction-list" id="transactionList"></ul>
     </div>
 
-    <form id="transactionForm">
-        <input type="hidden" id="editId">
-        <input type="text" id="desc" placeholder="Descrição (ex: Combustível, Corrida)" required>
-        <input type="number" id="amount" placeholder="Valor (R$)" step="0.01" required>
-        <select id="type">
-            <option value="income">Receita (Entrada)</option>
-            <option value="expense">Despesa (Saída)</option>
-        </select>
-        <input type="date" id="date" required>
-        <button type="submit" id="submitBtn">Adicionar Lançamento</button>
-    </form>
-
-    <ul class="transaction-list" id="transactionList">
-        </ul>
 </div>
 
-<script>
-    // Recupera dados salvos ou inicia um array vazio
-    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+<!-- Usando Firebase como Módulo -->
+<script type="module">
+    // IMPORTANDO O FIREBASE
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
-    const form = document.getElementById('transactionForm');
+    // SUAS CONFIGURAÇÕES DO FIREBASE ADICIONADAS
+    const firebaseConfig = {
+        apiKey: "AIzaSyB1LYR8y3Sy8hqEsPkoX8pW0aktoyRfsUk",
+        authDomain: "meu-relatorio-b40fd.firebaseapp.com",
+        projectId: "meu-relatorio-b40fd",
+        storageBucket: "meu-relatorio-b40fd.firebasestorage.app",
+        messagingSenderId: "702834330950",
+        appId: "1:702834330950:web:a7dd90e14c53665ad9a947"
+    };
+
+    // Inicializando o Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Variáveis Globais
+    let transactions = [];
+    let currentUser = null;
+
+    // Elementos da Tela
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const authError = document.getElementById('authError');
+    const loadingMsg = document.getElementById('loadingMsg');
+    
+    // Filtro e Data padrão
     const monthFilter = document.getElementById('monthFilter');
-    const submitBtn = document.getElementById('submitBtn');
-
-    // Define o mês atual como padrão no filtro e a data de hoje no form
     const today = new Date();
-    const currentMonth = today.toISOString().slice(0, 7); // Formato YYYY-MM
-    monthFilter.value = currentMonth;
+    monthFilter.value = today.toISOString().slice(0, 7);
     document.getElementById('date').value = today.toISOString().split('T')[0];
 
-    // Adicionar ou Editar Transação
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
+    // ================== AUTENTICAÇÃO (LOGIN/CADASTRO) ==================
 
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            authError.style.display = 'none';
+        } catch (error) {
+            authError.innerText = "Erro ao entrar: Verifique e-mail e senha.";
+            authError.style.display = 'block';
+        }
+    });
+
+    document.getElementById('btnRegister').addEventListener('click', async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        try {
+            await createUserWithEmailAndPassword(auth, email, password);
+            authError.style.display = 'none';
+            alert("Conta criada com sucesso!");
+        } catch (error) {
+            authError.innerText = "Erro ao criar conta. A senha deve ter 6+ caracteres.";
+            authError.style.display = 'block';
+        }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+        signOut(auth);
+    });
+
+    // Observador de Login (Muda a tela quando o usuário loga ou desloga)
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            currentUser = user;
+            authScreen.classList.remove('active');
+            appScreen.classList.add('active');
+            fetchData(); // Busca os dados do usuário na nuvem
+        } else {
+            currentUser = null;
+            transactions = [];
+            authScreen.classList.add('active');
+            appScreen.classList.remove('active');
+        }
+    });
+
+    // ================== BANCO DE DADOS (FIRESTORE) ==================
+
+    // Buscar Dados
+    async function fetchData() {
+        loadingMsg.style.display = 'block';
+        transactions = [];
+        try {
+            // Puxa apenas as transações do usuário logado
+            const q = query(collection(db, "transactions"), where("userId", "==", currentUser.uid));
+            const querySnapshot = await getDocs(q);
+            querySnapshot.forEach((doc) => {
+                transactions.push({ id: doc.id, ...doc.data() });
+            });
+            updateUI();
+        } catch (error) {
+            console.error("Erro ao buscar dados: ", error);
+        }
+        loadingMsg.style.display = 'none';
+    }
+
+    // Adicionar / Editar Lançamento
+    document.getElementById('submitBtn').addEventListener('click', async () => {
         const editId = document.getElementById('editId').value;
         const desc = document.getElementById('desc').value;
         const amount = parseFloat(document.getElementById('amount').value);
         const type = document.getElementById('type').value;
         const date = document.getElementById('date').value;
 
-        if (editId) {
-            // Atualiza item existente
-            transactions = transactions.map(t => 
-                t.id == editId ? { id: t.id, desc, amount, type, date } : t
-            );
-            document.getElementById('editId').value = '';
-            submitBtn.innerText = 'Adicionar Lançamento';
-        } else {
-            // Cria novo item
-            const newTransaction = {
-                id: Date.now(),
-                desc,
-                amount,
-                type,
-                date
-            };
-            transactions.push(newTransaction);
+        if(!desc || !amount || !date) return alert("Preencha todos os campos!");
+
+        const transactionData = {
+            userId: currentUser.uid, // Associa o gasto a quem está logado
+            desc,
+            amount,
+            type,
+            date
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Salvando...";
+
+        try {
+            if (editId) {
+                // Atualiza no banco
+                const docRef = doc(db, "transactions", editId);
+                await updateDoc(docRef, transactionData);
+                document.getElementById('editId').value = '';
+            } else {
+                // Cria novo no banco
+                await addDoc(collection(db, "transactions"), transactionData);
+            }
+            
+            // Limpa form e recarrega dados
+            document.getElementById('desc').value = '';
+            document.getElementById('amount').value = '';
+            await fetchData(); 
+
+        } catch (error) {
+            console.error("Erro ao salvar: ", error);
+            alert("Erro ao salvar na nuvem.");
         }
 
-        saveData();
-        form.reset();
-        document.getElementById('date').value = date; // Mantém a data após salvar
-        updateUI();
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Adicionar Lançamento";
     });
 
     // Deletar Transação
-    function deleteTransaction(id) {
-        if(confirm('Tem certeza que deseja apagar este lançamento?')) {
-            transactions = transactions.filter(t => t.id !== id);
-            saveData();
-            updateUI();
+    window.deleteTransaction = async function(id) {
+        if(confirm('Apagar este lançamento da nuvem?')) {
+            await deleteDoc(doc(db, "transactions", id));
+            fetchData();
         }
     }
 
-    // Preparar formulário para edição
-    function editTransaction(id) {
+    // Editar Transação (Coloca os dados no form)
+    window.editTransaction = function(id) {
         const t = transactions.find(t => t.id === id);
         document.getElementById('editId').value = t.id;
         document.getElementById('desc').value = t.desc;
         document.getElementById('amount').value = t.amount;
         document.getElementById('type').value = t.type;
         document.getElementById('date').value = t.date;
-        submitBtn.innerText = 'Atualizar Lançamento';
-        window.scrollTo(0, 0); // Sobe a tela para o form
+        document.getElementById('submitBtn').innerText = 'Atualizar Lançamento na Nuvem';
+        window.scrollTo(0, 0);
     }
 
-    // Salvar no LocalStorage
-    function saveData() {
-        localStorage.setItem('transactions', JSON.stringify(transactions));
-    }
+    // ================== INTERFACE (UI) ==================
 
-    // Atualizar a Interface (Cards e Lista)
+    monthFilter.addEventListener('change', updateUI);
+
     function updateUI() {
         const list = document.getElementById('transactionList');
         list.innerHTML = '';
+        const selectedMonth = monthFilter.value;
 
-        const selectedMonth = monthFilter.value; // ex: "2026-05"
-
-        // Filtra as transações pelo mês selecionado
         const filteredTransactions = transactions.filter(t => t.date.startsWith(selectedMonth));
 
-        let income = 0;
-        let expense = 0;
+        let income = 0; let expense = 0;
 
         filteredTransactions.forEach(t => {
-            // Soma os valores
-            if (t.type === 'income') {
-                income += t.amount;
-            } else {
-                expense += t.amount;
-            }
+            if (t.type === 'income') income += t.amount;
+            else expense += t.amount;
 
-            // Formata a data para BR
             const dateStr = t.date.split('-').reverse().join('/');
-
-            // Cria o elemento na lista
             const li = document.createElement('li');
             li.className = `transaction-item ${t.type}`;
             li.innerHTML = `
@@ -311,25 +307,19 @@
                     <small>${dateStr} - R$ ${t.amount.toFixed(2)}</small>
                 </div>
                 <div class="transaction-actions">
-                    <button class="btn-edit" onclick="editTransaction(${t.id})">Editar</button>
-                    <button class="btn-delete" onclick="deleteTransaction(${t.id})">X</button>
+                    <button class="btn-edit" onclick="editTransaction('${t.id}')">Editar</button>
+                    <button class="btn-delete" onclick="deleteTransaction('${t.id}')">X</button>
                 </div>
             `;
             list.appendChild(li);
         });
 
-        // Atualiza os Cards
         const balance = income - expense;
         document.getElementById('totalIncome').innerText = `R$ ${income.toFixed(2)}`;
         document.getElementById('totalExpense').innerText = `R$ ${expense.toFixed(2)}`;
         document.getElementById('totalBalance').innerText = `R$ ${balance.toFixed(2)}`;
-        
-        // Muda a cor do saldo se ficar negativo
         document.getElementById('totalBalance').style.color = balance < 0 ? 'var(--expense)' : 'var(--primary)';
     }
-
-    // Inicializa a tela ao abrir
-    updateUI();
 </script>
 
 </body>
